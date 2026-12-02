@@ -1,72 +1,53 @@
-# research-skills — шаблон для ресёрч-проектов
+# Research Automation Toolkit
 
-Пустой шаблон-репозиторий: скиллы Claude Code для ведения клиентского
-ресёрча (рыночный бенчмаркинг, себестоимость/поставщики, оборудование,
-due diligence, вербовка людей) + скрипты, которые собирают результат в
-единообразные Excel/PDF/Markdown-файлы. Никаких данных конкретного клиента
-здесь не хранится — они живут в `client-profile.md` и `источники/`, оба
-исключены из git (`.gitignore`).
+A reusable template for client research projects: Claude Code skills that run the research process, plus Python generators that turn the results into consistent Excel, PDF and Markdown reports.
 
-## Как начать новый клиентский проект
+It covers market benchmarking, cost and supplier comparison, equipment sourcing, due diligence and candidate search. No client data lives in this repository: the client profile and source materials are excluded by `.gitignore`.
 
-1. Скопируй/склонируй этот репозиторий в отдельную папку под конкретного
-   клиента (или просто открой Claude Code прямо здесь, если ведёшь только
-   один проект за раз).
-2. Открой Claude Code в этой папке и задай первый реальный запрос на
-   ресёрч — не нужно явно просить «настрой профиль» или что-то похожее.
-3. Скилл `research` сам заметит, что `client-profile.md` ещё нет, проведёт
-   короткое интервью (4-5 вопросов: кто клиент, что в фокусе, категории,
-   география, жёсткие рамки/гейты) и запишет ответы в `client-profile.md`
-   (копия `client-profile.template.md`, реальный файл в git не попадает).
-4. Дальше при каждом новом запросе скилл читает `client-profile.md` как
-   контекст, не переспрашивая то, что там уже есть — но профиль можно
-   попросить изменить/дополнить в любой момент, это штатная операция, не
-   разовая настройка.
-5. Перед сбором данных скилл называет, какая методика подходит и что будет
-   результатом, и ждёт подтверждения или правок — см. «Сначала форма — потом
-   ресёрч» в `.claude/skills/research/SKILL.md`.
+> The skills, folder names and report templates are written in Russian, because the toolkit was built for a Russian-speaking team.
 
-## Структура
+## How a project runs
 
-```
+1. Copy or clone the template into a folder for one client and open Claude Code there.
+2. Ask the first real research question. There is no separate setup step.
+3. If `client-profile.md` does not exist yet, the `research` skill runs a short intake interview (4–5 questions: who the client is, focus, categories, geography, hard constraints) and saves the answers from `client-profile.template.md`.
+4. On every next request the skill reads the profile as context and does not ask again what is already there. The profile can be updated at any time.
+5. Before collecting data, the skill proposes the method and the shape of the result and waits for confirmation ("form first, then research").
+
+## Structure
+
+```text
 .claude/skills/
-├── research/                    — методология: правила, интервью, форматы файлов
-│   ├── SKILL.md                 — точка входа, роутер по блокам
+├── research/                      methodology: rules, intake, file formats
+│   ├── SKILL.md                   entry point and router
 │   ├── references/
-│   │   ├── intake.md            — как проводить интервью и заполнять client-profile.md
-│   │   ├── market-research.md   — рыночный бенчмаркинг
-│   │   ├── sourcing-comparison.md — себестоимость, поставщики, упаковка/производство
-│   │   ├── equipment-research.md  — поставщики оборудования
-│   │   ├── tz-form-format.md    — пара «ТЗ + Excel-форма» до ресёрча
-│   │   └── final-report-format.md — тройка Excel+PDF+MD по итогам ресёрча
+│   │   ├── intake.md              intake interview and client profile
+│   │   ├── market-research.md     market benchmarking
+│   │   ├── sourcing-comparison.md cost, suppliers, packaging and production
+│   │   ├── equipment-research.md  equipment suppliers
+│   │   ├── tz-form-format.md      brief + Excel form before the research
+│   │   └── final-report-format.md Excel + PDF + MD final report
 │   └── scripts/
-│       ├── build_tz_form.py     — генератор ТЗ+формы
-│       ├── build_final_report.py — генератор финального отчёта
-│       ├── _archive.py          — автоархивация прежних версий при повторной генерации
-│       └── example_*.json       — рабочие примеры входных данных
+│       ├── build_tz_form.py       brief + form generator
+│       ├── build_final_report.py  final report generator
+│       ├── _archive.py            archives previous versions on regeneration
+│       └── example_*.json         sample inputs
 └── research-deliverables/
-    └── SKILL.md                 — как упаковать результат в клиентский пакет (md/HTML/Excel/zip)
+    └── SKILL.md                   packaging results for the client (md / HTML / Excel / zip)
 
-client-profile.template.md        — шаблон профиля клиента (реальный client-profile.md — вне git)
-источники/
-├── ИНДЕКС.template.md            — шаблон индекса источников (реальный ИНДЕКС.md — вне git)
-├── чаты/ ссылки/ выгрузки/ бриф-клиента/  — куда складывать входные материалы клиента
-deliverables/                     — создаётся автоматически при первой генерации отчёта, вне git
+client-profile.template.md          client profile template (the real profile stays out of git)
+источники/                          client inputs: chats, links, exports, client brief
+deliverables/                       created on first report generation, out of git
 ```
 
-## Автоархивация
+## Automatic archiving
 
-`build_tz_form.py` и `build_final_report.py` перед записью новых файлов сами
-находят предыдущую версию по той же теме и перекладывают в
-`deliverables/архивы/ресёрчи/` — ничего не перезаписывается молча. Детали —
-в `references/tz-form-format.md` и `references/final-report-format.md`.
+Before writing new files, `build_tz_form.py` and `build_final_report.py` find the previous version on the same topic and move it to the archive folder, so nothing is overwritten silently.
 
-## Если методика меняется для конкретного клиента
+## Client-specific changes
 
-Файлы в `references/` — общая методология, одинаковая для любого клиента.
-Специфику (какие колонки нужны именно этому клиенту, какая у него
-терминология, какие гейты) держи в `client-profile.md`, а не правь общий
-референс-файл под одного клиента — иначе шаблон перестанет быть
-переиспользуемым для следующего проекта. Если методика меняется для ВСЕХ
-будущих проектов — тогда да, править здесь и коммитить изменение в этот
-репозиторий.
+The files in `references/` are the shared methodology. Client-specific columns, terminology and constraints belong in `client-profile.md`, so the template stays reusable for the next project. Change `references/` only when the method should change for every future project.
+
+## Stack
+
+Claude Code skills · Python · openpyxl · reportlab · python-docx · Markdown
